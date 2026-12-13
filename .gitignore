@@ -1,0 +1,16 @@
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+web-dist/
+.env
+.env.*
+!.env.example
+.qa-data/
+data/
+artifacts/**
+!artifacts/.gitkeep
+playwright-report/
+test-results/
+*.log

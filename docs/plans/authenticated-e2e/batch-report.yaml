@@ -1,0 +1,121 @@
+batch_id: "B01"
+completed_tasks: ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008", "T009", "T010", "T011", "T013", "T014", "T015", "T016", "T017", "T020", "T021", "T023", "T024", "T025"]
+blocked_tasks: []
+files_changed:
+  T001:
+    - {file: "docs/SECURITY_MODEL.md", change_type: "modified", description: "Document interactive sign-in, encryption, origin restrictions and deployment boundary."}
+  T002:
+    - {file: "qa_studio/policy.py", change_type: "modified", description: "Add public-IP DNS validation and browser resolver pinning."}
+    - {file: "qa_studio/explorer.py", change_type: "modified", description: "Block off-origin and non-read discovery requests."}
+    - {file: "qa_studio/runner.py", change_type: "modified", description: "Block off-origin, non-read and WebSocket traffic during execution."}
+    - {file: "tests_py/test_policy.py", change_type: "modified", description: "Cover resolver and authenticated-path boundary behavior."}
+  T003:
+    - {file: "qa_studio/models.py", change_type: "modified", description: "Add role, auth profile, evidence and result fields."}
+    - {file: "tests_py/test_policy.py", change_type: "modified", description: "Verify role/evidence propagation."}
+  T004:
+    - {file: "qa_studio/auth_store.py", change_type: "created", description: "Implement atomic Windows DPAPI auth-state store."}
+    - {file: "tests_py/test_auth.py", change_type: "modified", description: "Test encrypted storage, corruption, revoke and DPAPI round-trip."}
+  T005:
+    - {file: "qa_studio/auth_session.py", change_type: "created", description: "Implement interactive browser login lifecycle."}
+  T006:
+    - {file: "qa_studio/main.py", change_type: "modified", description: "Add auth profile and session API routes."}
+    - {file: "tests_py/test_api.py", change_type: "modified", description: "Cover auth profile create/check/revoke API behavior."}
+  T007:
+    - {file: "qa_studio/auth_session.py", change_type: "modified", description: "Verify authenticated marker and safely cancel sessions."}
+    - {file: "tests_py/test_auth.py", change_type: "modified", description: "Exercise session completion, verification and cancellation."}
+  T008:
+    - {file: "web/src/api.ts", change_type: "modified", description: "Add typed auth, discovery, evidence and run contracts."}
+  T009:
+    - {file: "web/src/App.tsx", change_type: "modified", description: "Add authentication and full review/run UI."}
+    - {file: "web/src/styles.css", change_type: "modified", description: "Retain existing auth status styles."}
+  T010:
+    - {file: "web/src/App.tsx", change_type: "modified", description: "Add independent role profile controls."}
+    - {file: "qa_studio/main.py", change_type: "modified", description: "Store and revoke role-specific profiles."}
+  T011:
+    - {file: "qa_studio/explorer.py", change_type: "modified", description: "Load role state and classify missing authentication."}
+    - {file: "qa_studio/models.py", change_type: "modified", description: "Add auth_required discovery status, coverage and warnings."}
+  T013:
+    - {file: "qa_studio/explorer.py", change_type: "modified", description: "Record page coverage, warning and failure information."}
+    - {file: "web/src/App.tsx", change_type: "modified", description: "Display discovery coverage and warnings."}
+  T014:
+    - {file: "qa_studio/test_architect.py", change_type: "modified", description: "Attach role and matched discovery screenshot evidence to generated cases."}
+  T015:
+    - {file: "web/src/App.tsx", change_type: "modified", description: "Show complete preconditions, steps, oracles and sources before approval."}
+    - {file: "tests_py/test_api.py", change_type: "modified", description: "Reject unsafe business-changing case approval."}
+  T016:
+    - {file: "qa_studio/runner.py", change_type: "modified", description: "Use per-case role state and classify missing auth as inconclusive."}
+    - {file: "qa_studio/main.py", change_type: "modified", description: "Require valid role state before run queueing."}
+  T017:
+    - {file: "qa_studio/models.py", change_type: "modified", description: "Add expected and observed step evidence."}
+    - {file: "qa_studio/runner.py", change_type: "modified", description: "Populate and render expected-versus-observed results."}
+    - {file: "tests_py/test_runner.py", change_type: "modified", description: "Verify expected/observed display and HTML escaping."}
+  T020:
+    - {file: "tests_py/fixtures/authenticated_target.py", change_type: "created", description: "Create a synthetic two-role protected application fixture."}
+  T021:
+    - {file: "tests_py/test_authenticated_workflow.py", change_type: "created", description: "Exercise authenticated API and Playwright workflow through report retrieval."}
+  T022:
+    - {file: "tests_py/test_dashboard_e2e.py", change_type: "created", description: "Drive the browser dashboard through discovery, generation, approval, execution and HTML report."}
+    - {file: "vite.config.ts", change_type: "modified", description: "Allow isolated API proxy configuration for E2E."}
+  T023:
+    - {file: "tests_py/test_api.py", change_type: "modified", description: "Cover expired profiles, unsafe approvals and revocation."}
+    - {file: "tests_py/test_auth.py", change_type: "modified", description: "Cover secure state lifecycle and cancellation."}
+    - {file: "tests_py/test_policy.py", change_type: "modified", description: "Cover DNS pinning, origin boundaries and redaction."}
+  T024:
+    - {file: "docs/plans/authenticated-e2e/batch-report.yaml", change_type: "created", description: "Record test and build evidence."}
+  T025:
+    - {file: "README.md", change_type: "modified", description: "Document operator workflow and safety boundaries."}
+    - {file: "docs/SECURITY_MODEL.md", change_type: "modified", description: "Document implemented security controls and remaining limits."}
+    - {file: "docs/IMPLEMENTATION_STATUS.md", change_type: "modified", description: "Record implementation and validation status."}
+
+upstream_artifacts_consumed:
+  T001:
+    - {artifact: "docs/plans/authenticated-e2e/plan.md", used_for: "Security decisions, platform scope and acceptance criteria."}
+  T021:
+    - {artifact: "User-supplied QA Studio PRD v1.0", used_for: "FR-01 through FR-09 workflow and expected outputs."}
+  T025:
+    - {artifact: "docs/SECURITY_MODEL.md", used_for: "Preserve and update existing local security constraints."}
+
+evidence_mapping:
+  T001:
+    - {upstream: "plan.md#Security Decisions and Assumptions", output: "docs/SECURITY_MODEL.md", evidence: "README and security documentation updated."}
+  T006:
+    - {upstream: "plan.md#1.3 Session lifecycle contract", output: "qa_studio/main.py", evidence: "API tests cover create/check/revoke and 410 legacy rejection."}
+  T014:
+    - {upstream: "plan.md#4.1 Evidence-grounded, role-aware test generation", output: "qa_studio/test_architect.py", evidence: "Role/evidence propagation test passes."}
+  T021:
+    - {upstream: "plan.md#7.1 Authenticated synthetic target", output: "tests_py/test_authenticated_workflow.py", evidence: "Two-role actual Playwright workflow and report retrieval pass."}
+  T022:
+    - {upstream: "plan.md#7.2 Browser E2E", output: "tests_py/test_dashboard_e2e.py", evidence: "Dashboard E2E passes with pre-seeded encrypted test state."}
+
+traceability:
+  - {requirement: "REQ-001", plan_item: "1.1-1.3, 2.1-2.2, 7.1-7.2", task: "T001-T011,T020-T023", files: ["qa_studio/auth_store.py", "qa_studio/auth_session.py", "qa_studio/main.py", "web/src/App.tsx"], status: "completed"}
+  - {requirement: "REQ-002", plan_item: "3.1-3.3, 7.1-7.2", task: "T011-T013,T020-T023", files: ["qa_studio/explorer.py", "qa_studio/models.py", "web/src/App.tsx"], status: "partial"}
+  - {requirement: "REQ-003", plan_item: "3.3, 7.1-7.2", task: "T013,T020-T023", files: ["qa_studio/explorer.py", "qa_studio/models.py"], status: "completed"}
+  - {requirement: "REQ-004", plan_item: "4.1, 6.1, 7.1-7.2", task: "T014,T019-T022", files: ["qa_studio/test_architect.py", "web/src/App.tsx"], status: "partial"}
+  - {requirement: "REQ-005", plan_item: "4.2, 7.1-7.2", task: "T015,T021-T023", files: ["qa_studio/main.py", "web/src/App.tsx"], status: "completed"}
+  - {requirement: "REQ-006", plan_item: "1.1, 5.1, 7.1-7.2", task: "T002,T016,T021-T023", files: ["qa_studio/policy.py", "qa_studio/runner.py"], status: "completed"}
+  - {requirement: "REQ-007", plan_item: "5.1, 6.1, 7.1-7.2", task: "T016-T017,T019-T022", files: ["qa_studio/runner.py", "qa_studio/models.py"], status: "partial"}
+  - {requirement: "REQ-008", plan_item: "5.2, 6.1, 7.1-7.2", task: "T018-T022", files: ["qa_studio/runner.py", "web/src/App.tsx"], status: "partial"}
+  - {requirement: "REQ-009", plan_item: "1.2, 2.3, 3.1, 4.1, 5.1, 6.1, 7.1-7.2", task: "T003-T004,T010-T011,T014,T016,T019-T023", files: ["qa_studio/auth_store.py", "qa_studio/explorer.py", "qa_studio/runner.py", "web/src/App.tsx"], status: "partial"}
+
+protocol_violation: false
+errors: []
+warnings:
+  - "T012 remains pending: optional endpoint-specific read-only POST support; unconfigured POST is blocked."
+  - "T018 remains partial: artifact/report retention deletion controls are not implemented."
+  - "T019 remains partial: role outcome summaries are available, but configured permission expectations and automatic permission-difference verdicts are not."
+  - "T022 remains partial: dashboard E2E starts from pre-seeded DPAPI state; the headed interactive login/IdP/MFA sequence remains operator-driven."
+  - "No live Ayksa target or real credentials were used."
+test_results:
+  T024:
+    command: "npm test"
+    passed: 37
+    failed: 0
+    skipped: 0
+    failures: []
+  build:
+    command: "npm run build"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []

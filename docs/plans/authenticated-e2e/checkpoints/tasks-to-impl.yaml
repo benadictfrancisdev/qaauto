@@ -1,0 +1,454 @@
+metadata:
+  generated: "2026-12-13"
+  source_tasks: "docs/plans/authenticated-e2e/plan.md"
+  last_updated: "2026-12-13"
+
+summary:
+  total_tasks: 25
+  completed_tasks: 21
+  in_progress_tasks: 3
+  pending_tasks: 1
+  completion_percentage: 84.0
+
+tasks:
+  - task_id: "T001"
+    description: "Document target authorization and credential non-collection."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "docs/SECURITY_MODEL.md"
+          changes: ["Document interactive login, DPAPI, origin restrictions and local-only boundary."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Documentation reflects implemented controls and deployment limitations."
+    upstream_trace: {plan_item: "1.1", requirements: ["REQ-001", "REQ-006"]}
+  - task_id: "T002"
+    description: "Validate allowed origins and pin safe remote DNS results."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/policy.py"
+          changes: ["Reject non-public remote DNS answers and pin approved hosts in Chromium."]
+        - file: "qa_studio/explorer.py"
+          changes: ["Constrain discovery requests to app origin and read-only methods."]
+        - file: "qa_studio/runner.py"
+          changes: ["Constrain execution requests, block WebSockets and preserve read-only methods."]
+        - file: "tests_py/test_policy.py"
+          changes: ["Cover public/private resolution and authenticated path boundaries."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Loopback is intentionally allowed for local development; OS firewalling remains a deployment requirement."
+    upstream_trace: {plan_item: "1.1", requirements: ["REQ-001", "REQ-006"]}
+  - task_id: "T003"
+    description: "Add role-scoped authentication profile models."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/models.py"
+          changes: ["Add auth profile, evidence, coverage and role-attributed result fields with backward-compatible defaults."]
+        - file: "tests_py/test_policy.py"
+          changes: ["Verify role/profile propagation and source evidence."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Existing JSON records remain readable through model defaults."
+    upstream_trace: {plan_item: "1.2", requirements: ["REQ-001", "REQ-009"]}
+  - task_id: "T004"
+    description: "Encrypt, read and revoke auth state."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/auth_store.py"
+          changes: ["Implement atomic DPAPI-protected per-profile storage and fail-closed reads."]
+        - file: "tests_py/test_auth.py"
+          changes: ["Cover encryption, corruption, profile isolation, revoke and Windows DPAPI round-trip."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Windows DPAPI round-trip executed on the Windows workstation."
+    upstream_trace: {plan_item: "1.2", requirements: ["REQ-001", "REQ-009"]}
+  - task_id: "T005"
+    description: "Implement interactive authentication session lifecycle."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/auth_session.py"
+          changes: ["Implement headed sign-in, user-confirmed completion, marker verification, cancellation, timeout and cleanup."]
+        - file: "qa_studio/policy.py"
+          changes: ["Restrict remote auth origins to HTTPS and provide safe browser resolver settings."]
+        - file: "tests_py/test_auth.py"
+          changes: ["Exercise explicit completion, verification and cancellation with a controlled Playwright double."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "No credentials or MFA values are collected by QA Studio."
+    upstream_trace: {plan_item: "1.3", requirements: ["REQ-001"]}
+  - task_id: "T006"
+    description: "Expose authentication lifecycle APIs."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/main.py"
+          changes: ["Add profile create/login/status/complete/cancel/check/revoke routes and reject plaintext attach."]
+        - file: "tests_py/test_api.py"
+          changes: ["Cover profile creation, expired-session status, revocation and legacy endpoint rejection."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "API tests use isolated temporary stores."
+    upstream_trace: {plan_item: "1.3", requirements: ["REQ-001"]}
+  - task_id: "T007"
+    description: "Verify and cancel interactive login sessions."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/auth_session.py"
+          changes: ["Require a successful path/text marker before encrypted state is stored."]
+        - file: "tests_py/test_auth.py"
+          changes: ["Verify save-after-completion, cancelled-session non-save and authenticated route check."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Interactive IdP/MFA was not exercised with real credentials."
+    upstream_trace: {plan_item: "2.1", requirements: ["REQ-001"]}
+  - task_id: "T008"
+    description: "Add typed frontend authentication API models."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "web/src/api.ts"
+          changes: ["Add typed application, profile, session, discovery, evidence, run and result contracts."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm run build", passed: 1, failed: 0, skipped: 0, failures: []}
+      notes: "TypeScript check and Vite production build passed."
+    upstream_trace: {plan_item: "2.1", requirements: ["REQ-001"]}
+  - task_id: "T009"
+    description: "Add connection and sign-in controls to the dashboard."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "web/src/App.tsx"
+          changes: ["Add role profile, sign-in, verify, revoke, discovery, review and report workflows."]
+        - file: "web/src/styles.css"
+          changes: ["Use existing auth workflow/status styles."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm run build", passed: 1, failed: 0, skipped: 0, failures: []}
+      notes: "Browser-driven dashboard test covers discovery through HTML report."
+    upstream_trace: {plan_item: "2.2", requirements: ["REQ-001"]}
+  - task_id: "T010"
+    description: "Support independent role profile selection and revocation."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "web/src/App.tsx"
+          changes: ["Allow role profile creation/selection and separate sign-in/revoke actions."]
+        - file: "qa_studio/main.py"
+          changes: ["Store and revoke per-application role profiles."]
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Exercise separate role state through discovery and run."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Two independent synthetic roles passed the workflow."
+    upstream_trace: {plan_item: "2.3", requirements: ["REQ-009"]}
+  - task_id: "T011"
+    description: "Discover authenticated pages and report expired sessions."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/explorer.py"
+          changes: ["Load selected profile state, verify marker, set auth_required and expire stale profile."]
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Cover authenticated and expired-session discovery."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Generation is rejected unless discovery completed successfully."
+    upstream_trace: {plan_item: "3.1", requirements: ["REQ-002", "REQ-009"]}
+  - task_id: "T012"
+    description: "Add an explicit opt-in allowlist for read-only POST operations."
+    status: "pending"
+    implementation:
+      files_changed: []
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Deferred intentionally; all POSTs remain blocked in discovery and execution."
+    upstream_trace: {plan_item: "3.2", requirements: ["REQ-002"]}
+  - task_id: "T013"
+    description: "Expose DOM inventory, discovery coverage and warnings."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/explorer.py"
+          changes: ["Return page coverage, skipped-page warnings and redacted console/network diagnostics."]
+        - file: "qa_studio/models.py"
+          changes: ["Add coverage and warning fields with backward-compatible defaults."]
+        - file: "web/src/App.tsx"
+          changes: ["Display discovery coverage and warning/error counts."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Discovery UI inventory and screenshots remain bounded to the configured page limit."
+    upstream_trace: {plan_item: "3.3", requirements: ["REQ-003"]}
+  - task_id: "T014"
+    description: "Generate role-aware cases linked to discovered-page evidence."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/test_architect.py"
+          changes: ["Associate generated cases with profile role and matching observed-page screenshot evidence."]
+        - file: "qa_studio/models.py"
+          changes: ["Add typed source evidence references to test cases."]
+        - file: "tests_py/test_policy.py"
+          changes: ["Verify role and source-page evidence propagation."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Rule-based generation remains available without Gemini."
+    upstream_trace: {plan_item: "4.1", requirements: ["REQ-004", "REQ-009"]}
+  - task_id: "T015"
+    description: "Show the complete specification and enforce approval checks."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "web/src/App.tsx"
+          changes: ["Show role, preconditions, full action steps, oracles and source screenshots."]
+        - file: "tests_py/test_api.py"
+          changes: ["Reject approval for a business-changing test case."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Execution rejects drafts and rejected cases."
+    upstream_trace: {plan_item: "4.2", requirements: ["REQ-005"]}
+  - task_id: "T016"
+    description: "Execute approved cases with isolated role state and expiry handling."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/runner.py"
+          changes: ["Load per-case encrypted state and return inconclusive when the signed-in marker disappears."]
+        - file: "qa_studio/main.py"
+          changes: ["Require authenticated profile state before queuing a run."]
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Verify role-isolated runs and stale-session blocking."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Browser context is fresh per case."
+    upstream_trace: {plan_item: "5.1", requirements: ["REQ-006", "REQ-007", "REQ-009"]}
+  - task_id: "T017"
+    description: "Record expected and observed details per execution step."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "qa_studio/models.py"
+          changes: ["Add expected and observed fields to step results."]
+        - file: "qa_studio/runner.py"
+          changes: ["Populate step expectations and observed values and render them in HTML reports."]
+        - file: "tests_py/test_runner.py"
+          changes: ["Verify expected/observed report content and HTML escaping."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Assertion failure details are retained as observed failure evidence."
+    upstream_trace: {plan_item: "5.1", requirements: ["REQ-007"]}
+  - task_id: "T018"
+    description: "Harden report links, sensitive output and artifact deletion."
+    status: "in-progress"
+    implementation:
+      files_changed:
+        - file: "qa_studio/runner.py"
+          changes: ["Render role comparison, per-step expectations, safe report links and redacted diagnostics."]
+        - file: "qa_studio/redaction.py"
+          changes: ["Redact query values and URL userinfo in diagnostics."]
+        - file: "tests_py/test_runner.py"
+          changes: ["Cover escaped report content and artifact-relative links."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Local report/artifact retention and deletion controls are not implemented; auth-profile revocation does delete encrypted session state."
+    upstream_trace: {plan_item: "5.2", requirements: ["REQ-008"]}
+  - task_id: "T019"
+    description: "Compare test outcomes across role profiles."
+    status: "in-progress"
+    implementation:
+      files_changed:
+        - file: "qa_studio/runner.py"
+          changes: ["Aggregate report outcomes by role."]
+        - file: "web/src/App.tsx"
+          changes: ["Show role/profile attribution beside run results."]
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Run the same synthetic dashboard check under two independent profiles."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Configured permission expectations and automatic visibility-difference verdicts remain unimplemented."
+    upstream_trace: {plan_item: "6.1", requirements: ["REQ-009", "REQ-007", "REQ-008"]}
+  - task_id: "T020"
+    description: "Add deterministic authenticated target fixture."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "tests_py/fixtures/authenticated_target.py"
+          changes: ["Provide synthetic login, protected pages, role cookies and external asset endpoint."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Fixture uses no real account or credentials."
+    upstream_trace: {plan_item: "7.1", requirements: ["REQ-001", "REQ-002", "REQ-003"]}
+  - task_id: "T021"
+    description: "Test the authenticated API workflow through report retrieval."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Exercise discovery, generation, approval, role-separated run and report artifact retrieval."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Synthetic local Playwright target used."
+    upstream_trace: {plan_item: "7.1", requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009"]}
+  - task_id: "T022"
+    description: "Drive dashboard E2E through authentication-dependent testing."
+    status: "in-progress"
+    implementation:
+      files_changed:
+        - file: "tests_py/test_dashboard_e2e.py"
+          changes: ["Drive the dashboard through protected discovery, generation, approval, run and HTML report."]
+        - file: "vite.config.ts"
+          changes: ["Allow the dashboard E2E to proxy to an isolated API port."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "The browser E2E seeds DPAPI state; actual headed user login and live IdP/MFA remain operator-driven and are not automated."
+    upstream_trace: {plan_item: "7.2", requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-005", "REQ-006", "REQ-008"]}
+  - task_id: "T023"
+    description: "Cover authentication, origin, DNS, mutation and role regressions."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "tests_py/test_auth.py"
+          changes: ["Cover encrypted state, cancellation, verification and revoke."]
+        - file: "tests_py/test_policy.py"
+          changes: ["Cover URL/origin checks, DNS pinning, path boundaries and redaction."]
+        - file: "tests_py/test_authenticated_workflow.py"
+          changes: ["Cover expired sessions, off-origin assets, role isolation and approval gating."]
+        - file: "tests_py/test_api.py"
+          changes: ["Cover production/URL validation, profile lifecycle and unsafe approval rejection."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "Tests use synthetic data only."
+    upstream_trace: {plan_item: "7.2", requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-006", "REQ-009"]}
+  - task_id: "T024"
+    description: "Run the complete test suite and production build."
+    status: "completed"
+    implementation:
+      files_changed: []
+    verification:
+      build_passed: true
+      test_results: {command: "npm test", passed: 37, failed: 0, skipped: 0, failures: []}
+      notes: "`npm run build` passed; Python syntax, TypeScript checks and Vite production bundle succeeded."
+    upstream_trace: {plan_item: "7.2", requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009"]}
+  - task_id: "T025"
+    description: "Document interactive authentication and safe sandbox operation."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "README.md"
+          changes: ["Document dashboard login, role setup, discovery, review, execution and report workflow."]
+        - file: "docs/SECURITY_MODEL.md"
+          changes: ["Document local security controls and limitations."]
+        - file: "docs/IMPLEMENTATION_STATUS.md"
+          changes: ["Record implemented behavior, validation and remaining limitations."]
+    verification:
+      build_passed: true
+      test_results: {command: "npm run build", passed: 1, failed: 0, skipped: 0, failures: []}
+      notes: "Runbook explicitly says no real Ayksa or production credentials were used."
+    upstream_trace: {plan_item: "7.3", requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009"]}
+
+pending_tasks:
+  - task_id: "T012"
+    description: "Explicit read-only POST operation allowlist; all POST remains blocked by default."
+    blocked_by: []
+    priority: "P1"
+
+untracked_changes: []
+
+traceability_chain:
+  - chain_id: "TRACE-REQ-001"
+    requirement: "REQ-001"
+    plan_phase: "Steps 1-2, 7"
+    plan_item: "1.1-1.3, 2.1-2.2, 7.1-7.3"
+    tasks: ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008", "T009", "T020", "T021", "T022", "T023", "T025"]
+    files: ["qa_studio/policy.py", "qa_studio/auth_store.py", "qa_studio/auth_session.py", "qa_studio/main.py", "web/src/App.tsx", "tests_py/test_auth.py", "tests_py/test_authenticated_workflow.py"]
+    status: "complete"
+  - chain_id: "TRACE-REQ-002"
+    requirement: "REQ-002"
+    plan_phase: "Steps 3, 7"
+    plan_item: "3.1-3.3, 7.1-7.2"
+    tasks: ["T011", "T012", "T013", "T020", "T021", "T022", "T023"]
+    files: ["qa_studio/explorer.py", "qa_studio/policy.py", "qa_studio/models.py", "web/src/App.tsx", "tests_py/test_authenticated_workflow.py"]
+    status: "partial"
+  - chain_id: "TRACE-REQ-003"
+    requirement: "REQ-003"
+    plan_phase: "Steps 3, 7"
+    plan_item: "3.3, 7.1-7.2"
+    tasks: ["T013", "T020", "T021", "T022"]
+    files: ["qa_studio/explorer.py", "qa_studio/models.py", "web/src/App.tsx", "tests_py/fixtures/authenticated_target.py"]
+    status: "complete"
+  - chain_id: "TRACE-REQ-004"
+    requirement: "REQ-004"
+    plan_phase: "Steps 4, 6-7"
+    plan_item: "4.1, 6.1, 7.1-7.2"
+    tasks: ["T014", "T019", "T021", "T022"]
+    files: ["qa_studio/test_architect.py", "qa_studio/models.py", "web/src/App.tsx", "tests_py/test_authenticated_workflow.py"]
+    status: "partial"
+  - chain_id: "TRACE-REQ-005"
+    requirement: "REQ-005"
+    plan_phase: "Steps 4, 7"
+    plan_item: "4.2, 7.1-7.2"
+    tasks: ["T015", "T021", "T022", "T023"]
+    files: ["qa_studio/main.py", "qa_studio/policy.py", "web/src/App.tsx", "tests_py/test_api.py"]
+    status: "complete"
+  - chain_id: "TRACE-REQ-006"
+    requirement: "REQ-006"
+    plan_phase: "Steps 1, 5, 7"
+    plan_item: "1.1, 5.1, 7.1-7.2"
+    tasks: ["T002", "T016", "T021", "T022", "T023"]
+    files: ["qa_studio/policy.py", "qa_studio/runner.py", "qa_studio/main.py", "tests_py/test_authenticated_workflow.py"]
+    status: "complete"
+  - chain_id: "TRACE-REQ-007"
+    requirement: "REQ-007"
+    plan_phase: "Steps 5-7"
+    plan_item: "5.1, 6.1, 7.1-7.2"
+    tasks: ["T016", "T017", "T019", "T021", "T022"]
+    files: ["qa_studio/runner.py", "qa_studio/models.py", "tests_py/test_runner.py"]
+    status: "partial"
+  - chain_id: "TRACE-REQ-008"
+    requirement: "REQ-008"
+    plan_phase: "Steps 5-7"
+    plan_item: "5.2, 6.1, 7.1-7.2"
+    tasks: ["T018", "T019", "T021", "T022"]
+    files: ["qa_studio/runner.py", "qa_studio/main.py", "web/src/App.tsx", "tests_py/test_runner.py"]
+    status: "partial"
+  - chain_id: "TRACE-REQ-009"
+    requirement: "REQ-009"
+    plan_phase: "Steps 1-3, 4-7"
+    plan_item: "1.2, 2.3, 3.1, 4.1, 5.1, 6.1, 7.1-7.2"
+    tasks: ["T003", "T004", "T010", "T011", "T014", "T016", "T019", "T021", "T022", "T023"]
+    files: ["qa_studio/models.py", "qa_studio/auth_store.py", "qa_studio/explorer.py", "qa_studio/runner.py", "web/src/App.tsx", "tests_py/test_authenticated_workflow.py"]
+    status: "partial"
+
+validation:
+  passed: false
+  errors: []
+  warnings:
+    - "T012, T018, T019 and T022 retain the partial/pending scope described above."
+    - "The live headed sign-in/IdP/MFA flow was not tested with real credentials."
+  blocking_issues: []
