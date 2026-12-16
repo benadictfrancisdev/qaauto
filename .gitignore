@@ -14,3 +14,5 @@ artifacts/**
 playwright-report/
 test-results/
 *.log
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
